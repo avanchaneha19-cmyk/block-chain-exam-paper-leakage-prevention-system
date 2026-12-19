@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Exams{% endblock %}
+{% block content %}
+<h3>Scheduled Examinations</h3>
+<div class="table-responsive"><table class="table table-hover align-middle">
+<thead><tr><th>Exam</th><th>Subject</th><th>Code</th><th>Sem</th><th>Exam Time</th><th>Access</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.name }}</td><td>{{ r.subject }}</td><td>{{ r.code }}</td><td>{{ r.semester }}</td><td>{{ r.exam_ts|dt }}</td>
+<td>{% if not r.paper_id %}<span class="badge bg-secondary">No paper uploaded</span>
+{% elif now >= r.release_ts %}<span class="badge bg-success">Released</span>
+{% else %}<span class="badge bg-warning text-dark">Locked</span> <small data-release="{{ r.release_ts }}"></small>{% endif %}</td>
+<td>{% if r.paper_id %}<a class="btn btn-sm btn-dark" href="/controller/paper/{{ r.paper_id }}">Open</a>{% endif %}</td></tr>
+{% else %}<tr><td colspan="7" class="text-center text-muted">No examinations scheduled.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

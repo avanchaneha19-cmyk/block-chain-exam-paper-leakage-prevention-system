@@ -1,0 +1,7 @@
+.master_key
+.flask_secret
+examchain.db
+secure_storage/
+build/
+venv/
+__pycache__/

@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}Upload{% endblock %}
+{% block content %}
+<h3>Upload Question Paper</h3>
+<div class="card"><div class="card-body">
+<form method="post" enctype="multipart/form-data" class="row g-3">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="col-12"><label class="form-label">Use a scheduled examination (optional)</label>
+<select name="exam_id" id="exam_id" class="form-select"><option value="">-- Enter details manually --</option>
+{% for e in exams %}<option value="{{ e.id }}" data-name="{{ e.name }}" data-subject="{{ e.subject }}" data-code="{{ e.code }}" data-sem="{{ e.semester }}" data-dt="{{ e.exam_ts|dt }}">{{ e.name }} - {{ e.subject }} ({{ e.exam_ts|dt }})</option>{% endfor %}</select></div>
+<div class="col-md-6"><label class="form-label">Examination name</label><input name="name" class="form-control manual"></div>
+<div class="col-md-6"><label class="form-label">Subject</label><input name="subject" class="form-control manual"></div>
+<div class="col-md-4"><label class="form-label">Subject code</label><input name="code" class="form-control manual"></div>
+<div class="col-md-4"><label class="form-label">Semester</label><input name="semester" class="form-control manual"></div>
+<div class="col-md-4"><label class="form-label">Exam date &amp; time (= release time)</label><input type="datetime-local" name="exam_dt" class="form-control manual"></div>
+<div class="col-12"><label class="form-label">Question paper (PDF, max 10 MB)</label><input type="file" name="pdf" accept="application/pdf,.pdf" class="form-control" required></div>
+<div class="col-12"><div class="alert alert-info small mb-0">On submit: PDF is hashed (SHA-256) &rarr; encrypted (AES-256-GCM) &rarr; stored off-chain &rarr; hash + metadata written to Ethereum smart contract.</div></div>
+<div class="col-12"><button class="btn btn-dark">Encrypt &amp; Store on Blockchain</button></div>
+</form></div></div>
+{% endblock %}
+{% block scripts %}<script>
+const sel = document.getElementById('exam_id');
+sel.addEventListener('change', () => {
+  const o = sel.selectedOptions[0], manual = document.querySelectorAll('.manual');
+  manual.forEach(i => { i.disabled = !!sel.value; });
+  if (sel.value) { const m = {name:'name', subject:'subject', code:'code', semester:'sem'};
+    for (const k in m) document.querySelector(`[name=${k}]`).value = o.dataset[m[k]]; }
+});
+</script>{% endblock %}

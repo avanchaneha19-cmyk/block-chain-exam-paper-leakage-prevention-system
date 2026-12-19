@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Users{% endblock %}
+{% block content %}
+<h3>Manage Users</h3>
+<div class="card mb-4"><div class="card-body"><form method="post" class="row g-2">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="col-md-3"><input name="full_name" class="form-control" placeholder="Full name"></div>
+<div class="col-md-2"><input name="username" class="form-control" placeholder="Username" required></div>
+<div class="col-md-3"><input name="password" type="password" minlength="8" class="form-control" placeholder="Password (min 8)" required></div>
+<div class="col-md-2"><select name="role" class="form-select"><option value="expert">Subject Expert</option><option value="controller">Exam Controller</option></select></div>
+<div class="col-md-2"><button class="btn btn-dark w-100">Add User</button></div></form></div></div>
+<div class="table-responsive"><table class="table table-hover align-middle">
+<thead><tr><th>ID</th><th>Name</th><th>Username</th><th>Role</th><th>Ethereum Account</th><th>Status</th><th></th></tr></thead><tbody>
+{% for u in users %}<tr><td>{{ u.id }}</td><td>{{ u.full_name }}</td><td>{{ u.username }}</td><td>{{ u.role }}</td>
+<td class="small text-break">{{ u.eth_address or '-' }}</td>
+<td>{{ 'Active' if u.active else 'Disabled' }}</td>
+<td>{% if u.role != 'admin' %}<form method="post" action="/admin/users/{{ u.id }}/toggle"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button class="btn btn-sm btn-outline-secondary">{{ 'Disable' if u.active else 'Enable' }}</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

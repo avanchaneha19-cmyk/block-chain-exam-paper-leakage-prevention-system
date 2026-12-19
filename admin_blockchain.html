@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block title %}Blockchain{% endblock %}
+{% block content %}
+<h3>Blockchain Monitor</h3>
+{% if error %}<div class="alert alert-danger">Blockchain error: {{ error }}</div>{% else %}
+<div class="card mb-4"><div class="card-body small">
+<div><b>Ganache RPC:</b> {{ info.url }} &nbsp; <b>Latest block:</b> {{ info.block }} &nbsp; <b>Accounts:</b> {{ info.accounts|length }}</div>
+<div class="text-break"><b>Contract:</b> <code>{{ info.address }}</code></div>
+<div class="text-break"><b>Deploy Tx:</b> <code>{{ info.deploy_tx }}</code></div></div></div>
+
+<h5>Smart-contract Hash Chain Verification</h5>
+{% if registry %}
+{% set bad = registry|rejectattr('valid')|list|length %}
+<div class="alert {{ 'alert-success' if not bad else 'alert-danger' }}">{{ 'All ' ~ registry|length ~ ' records valid - chain intact.' if not bad else bad ~ ' record(s) FAILED verification!' }}</div>
+<div class="table-responsive"><table class="table table-sm small align-middle">
+<thead><tr><th>#</th><th>Paper</th><th>File hash</th><th>Prev hash</th><th>Record hash</th><th>Link</th><th>Hash</th><th>DB match</th></tr></thead><tbody>
+{% for r in registry %}<tr><td>{{ r.index }}</td><td><code>{{ r.paper_id }}</code></td>
+<td class="text-break hash">{{ r.file_hash[:16] }}&hellip;</td><td class="hash">{{ r.prev_hash[:12] }}&hellip;</td><td class="hash">{{ r.record_hash[:12] }}&hellip;</td>
+<td>{{ '✅' if r.link_ok else '❌' }}</td><td>{{ '✅' if r.hash_ok else '❌' }}</td>
+<td>{{ '✅' if compare.get(r.paper_id) else '❌' }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="text-muted">No records on-chain yet.</p>{% endif %}
+
+<h5 class="mt-4">Blockchain Transactions</h5>
+<div class="table-responsive"><table class="table table-sm small"><thead><tr><th>Paper</th><th>Tx hash</th><th>Block</th><th>From</th></tr></thead><tbody>
+{% for p in papers %}<tr><td><code>{{ p.paper_id }}</code></td><td class="text-break hash">{{ p.tx_hash }}</td><td>{{ p.block_number }}</td><td class="text-break hash">{{ p.uploader_address }}</td></tr>{% endfor %}</tbody></table></div>
+
+<h5 class="mt-4">Latest Ganache Blocks (parent-hash linkage)</h5>
+<div class="table-responsive"><table class="table table-sm small"><thead><tr><th>#</th><th>Time</th><th>Block hash</th><th>Parent hash</th><th>Linked</th><th>Txs</th></tr></thead><tbody>
+{% for b in blocks %}<tr><td>{{ b.number }}</td><td>{{ b.time|dt }}</td><td class="hash">{{ b.hash[:18] }}&hellip;</td><td class="hash">{{ b.parent[:18] }}&hellip;</td>
+<td>{{ '✅' if b.parent_ok else '❌' }}</td><td>{{ b.txs|length }}</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% endblock %}

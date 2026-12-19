@@ -1,0 +1,8 @@
+<div class="table-responsive"><table class="table table-hover align-middle small">
+<thead><tr><th>Paper ID</th><th>Exam</th><th>Subject</th><th>Release</th><th>Status</th><th>SHA-256 (on-chain)</th><th>Tx Hash</th><th>Block</th></tr></thead><tbody>
+{% for p in papers %}<tr><td><code>{{ p.paper_id }}</code></td><td>{{ p.exam_name }}</td><td>{{ p.subject }} ({{ p.code }}, Sem {{ p.semester }})</td>
+<td>{{ p.release_ts|dt }}</td>
+<td>{% if now >= p.release_ts %}<span class="badge bg-success">Released</span>{% else %}<span class="badge bg-warning text-dark">Locked</span>{% endif %}</td>
+<td class="text-break hash">{{ p.sha256 }}</td><td class="text-break hash">{{ p.tx_hash }}</td><td>{{ p.block_number }}</td></tr>
+{% else %}<tr><td colspan="8" class="text-center text-muted">No papers yet.</td></tr>{% endfor %}
+</tbody></table></div>

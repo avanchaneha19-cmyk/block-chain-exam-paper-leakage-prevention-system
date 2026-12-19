@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}My Papers{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between"><h3>My Uploaded Papers</h3><a class="btn btn-dark" href="/expert/upload">+ Upload Paper</a></div>
+<p class="text-muted small">Your Ethereum account: <code>{{ g.user.eth_address or 'not assigned' }}</code></p>
+{% include "_paper_table.html" %}{% endblock %}

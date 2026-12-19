@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}Paper{% endblock %}
+{% block content %}
+<a href="/controller" class="small">&larr; Back</a>
+<h3 class="mt-2">{{ p.exam_name }} - {{ p.subject }}</h3>
+<dl class="row">
+<dt class="col-sm-3">Paper ID</dt><dd class="col-sm-9"><code>{{ p.paper_id }}</code></dd>
+<dt class="col-sm-3">Subject code / Sem</dt><dd class="col-sm-9">{{ p.code }} / {{ p.semester }}</dd>
+<dt class="col-sm-3">Exam time</dt><dd class="col-sm-9">{{ p.exam_ts|dt }}</dd>
+<dt class="col-sm-3">Authorized release</dt><dd class="col-sm-9">{{ p.release_ts|dt }}</dd>
+<dt class="col-sm-3">Blockchain Tx</dt><dd class="col-sm-9 text-break hash">{{ p.tx_hash }} (block {{ p.block_number }})</dd>
+<dt class="col-sm-3">SHA-256</dt><dd class="col-sm-9 text-break hash">{{ p.sha256 }}</dd>
+</dl>
+{% if now < p.release_ts %}
+<div class="alert alert-warning"><h5>&#128274; Paper is time-locked</h5>
+Access opens in <b data-release="{{ p.release_ts }}"></b>. Early access attempts are blocked and logged.</div>
+{% else %}
+<div class="alert alert-success">&#128275; Release time reached. You may verify and download this paper.</div>
+<div class="d-flex gap-2">
+<form method="post" action="/controller/paper/{{ p.paper_id }}/verify"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-dark">Verify Integrity</button></form>
+<form method="post" action="/controller/paper/{{ p.paper_id }}/download"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-dark">Decrypt &amp; Download PDF</button></form>
+</div>
+{% endif %}
+{% endblock %}

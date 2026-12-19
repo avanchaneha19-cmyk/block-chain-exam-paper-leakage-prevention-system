@@ -1,0 +1,6 @@
+<div class="table-responsive"><table class="table table-sm table-striped">
+<thead><tr><th>Time</th><th>User</th><th>Action</th><th>Detail</th><th>IP</th></tr></thead><tbody>
+{% for l in logs %}<tr><td>{{ l.ts|dt }}</td><td>{{ l.username }}</td>
+<td><span class="badge {{ 'bg-danger' if 'DENIED' in l.action or 'FAILED' in l.action or 'UNAUTH' in l.action else 'bg-secondary' }}">{{ l.action }}</span></td>
+<td class="small text-break">{{ l.detail }}</td><td>{{ l.ip }}</td></tr>{% endfor %}
+</tbody></table></div>

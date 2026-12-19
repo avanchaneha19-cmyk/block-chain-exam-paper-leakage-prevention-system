@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Admin{% endblock %}
+{% block content %}
+<h3>Admin Dashboard</h3>
+<div class="row g-3 my-2">
+{% for label, val in [('Subject Experts', stats.experts), ('Controllers', stats.controllers), ('Exams', stats.exams), ('Encrypted Papers', stats.papers)] %}
+<div class="col-6 col-md-3"><div class="card text-center"><div class="card-body"><div class="display-6">{{ val }}</div><div class="text-muted">{{ label }}</div></div></div></div>
+{% endfor %}</div>
+<div class="alert {{ 'alert-success' if stats.chain else 'alert-danger' }}">Ganache blockchain: <b>{{ 'Connected' if stats.chain else 'NOT reachable' }}</b></div>
+<h5 class="mt-4">Recent Activity</h5>
+{% include "_logs.html" %}
+{% endblock %}
